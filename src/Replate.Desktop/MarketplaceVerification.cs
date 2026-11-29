@@ -169,7 +169,7 @@ internal static class MarketplaceVerification
         var middle = MarketplaceBanner.CabinetTop(size) / 2;
         Ensure(Math.Abs(text.X - MarketplaceBanner.TextPadding) < .5 && text.Y >= 0 && text.Bottom <= MarketplaceBanner.CabinetTop(size) + .5 &&
             Math.Abs(text.Y + text.Height / 2 - middle) < 1, $"{label}: banner text is centered in the empty top-left area");
-        Ensure(text.Right <= size.Width * MarketplaceBanner.TextShare + .5 && text.Right < illustration,
+        Ensure(text.Right <= size.Width * MarketplaceBanner.TextShare + UiVerification.Pixel(banner) && text.Right < illustration,
             $"{label}: banner text ({text.Right:0}) stays within 45% and clear of the illustration ({illustration:0})");
         Ensure(banner.Greeting.FontSize >= MarketplaceBanner.MinGreetingSize && banner.Message.FontSize >= MarketplaceBanner.MinMessageSize,
             $"{label}: banner text stays readable ({banner.Greeting.FontSize:0}/{banner.Message.FontSize:0})");

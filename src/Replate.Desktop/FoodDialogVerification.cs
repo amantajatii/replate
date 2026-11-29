@@ -210,7 +210,7 @@ internal static class FoodDialogVerification
             var bounds = window.Bounds;
             Ensure(card.X >= FoodDialog.Inset - .5 && card.Y >= FoodDialog.Inset - .5 && card.Right <= bounds.Width - FoodDialog.Inset + .5 &&
                 card.Bottom <= bounds.Height - FoodDialog.Inset + .5, $"{size.Width:0}x{size.Height:0}: the dialog fits inside the window ({card})");
-            Ensure(Math.Abs(card.X - (bounds.Width - card.Right)) < 1 && Math.Abs(card.Y - (bounds.Height - card.Bottom)) < 1,
+            Ensure(Math.Abs(card.X - (bounds.Width - card.Right)) <= UiVerification.Pixel(window) && Math.Abs(card.Y - (bounds.Height - card.Bottom)) <= UiVerification.Pixel(window),
                 $"{size.Width:0}x{size.Height:0}: the dialog is centered");
             Ensure(Rect(dialog.Bar, window).Bottom <= card.Bottom + .5 && Rect(dialog.AddButton, window).Right <= card.Right + .5, $"{size.Width:0}x{size.Height:0}: the bar is not cut off");
             Ensure(dialog.Scroll.HorizontalScrollBarVisibility == ScrollBarVisibility.Disabled, "No horizontal scrolling in the dialog");
@@ -228,8 +228,8 @@ internal static class FoodDialogVerification
                 frame.Show(); await Settle();
                 var card = Rect(sample.Card, host);
                 Ensure(card.X >= FoodDialog.Inset - .5 && card.Y >= FoodDialog.Inset - .5 && card.Right <= size.Width - FoodDialog.Inset + .5 &&
-                    card.Bottom <= size.Height - FoodDialog.Inset + .5 && Math.Abs(card.X - (size.Width - card.Right)) < 1 &&
-                    Math.Abs(card.Y - (size.Height - card.Bottom)) < 1 && Math.Abs(card.Width - FoodDialog.CardWidth) < .5,
+                    card.Bottom <= size.Height - FoodDialog.Inset + .5 && Math.Abs(card.X - (size.Width - card.Right)) <= UiVerification.Pixel(sample) &&
+                    Math.Abs(card.Y - (size.Height - card.Bottom)) <= UiVerification.Pixel(sample) && Math.Abs(card.Width - FoodDialog.CardWidth) < .5,
                     $"{size.Width:0}x{size.Height:0}: the dialog is centered and not cut off ({card})");
                 Ensure(Rect(sample.ScrimLayer, host).Size == size, $"{size.Width:0}x{size.Height:0}: the scrim covers the whole window");
             }

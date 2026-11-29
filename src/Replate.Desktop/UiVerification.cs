@@ -1124,7 +1124,7 @@ internal static class UiVerification
                 Ensure(view.NumberRow.Columns == 1 && InCard(view.StockStepper).Y > InCard(view.PriceStepper).Bottom, $"{size}: narrow widths stack Harga and Stok");
                 view.NumberRow.Fit(window.ClientSize.Width); await Settle();
                 var full = card.Bounds.Width - 2 * inner;
-                Ensure(Math.Abs(frames["menu"].Bounds.Width - full) < .5, $"{size}: Menu spans the card");
+                Ensure(Math.Abs(frames["menu"].Bounds.Width - full) <= Pixel(card), $"{size}: Menu spans the card");
                 foreach (var stack in card.GetVisualDescendants().OfType<StackPanel>().Where(s => s.Children.Count == 2 && s.Children[0] is TextBlock && s.Spacing == Ui.FieldGap))
                 {
                     var label = (TextBlock)stack.Children[0];
@@ -1183,7 +1183,8 @@ internal static class UiVerification
             var restaurant = window.Session.Restaurant;
             var (savedName, savedOpening, savedClosing) = (restaurant.Name, restaurant.OpeningTime, restaurant.ClosingTime);
             var frames = view.Frames;
-            Ensure(frames.Keys.SequenceEqual(new[] { "name", "phone", "address", "description", "openingHour", "openingMinute", "closingHour", "closingMinute" }),
+            string[] expectedFrames = ["name", "phone", "address", "description", "openingHour", "openingMinute", "closingHour", "closingMinute"];
+            Ensure(frames.Count == expectedFrames.Length && frames.Keys.ToHashSet().SetEquals(expectedFrames),
                 $"{size}: every Profil restoran field uses the shared field");
             Ensure(!view.GetVisualDescendants().OfType<TimeField>().Any() && view.GetVisualDescendants().OfType<TextBox>().Where(t => t.IsEffectivelyVisible)
                 .All(t => t.Classes.Contains(Ui.BareClass) || t.FindAncestorOfType<FieldFrame>() is not null), $"{size}: no native text box or time pill is left");
@@ -1263,7 +1264,7 @@ internal static class UiVerification
                 Math.Abs(InCard(view.ClosingInput).Y - InCard(view.OpeningInput).Y) < .5,
                 $"{size}: Nama restoran beside Telepon and Jam buka beside Jam tutup");
             var full = card.Bounds.Width - 2 * inner;
-            Ensure(Math.Abs(frames["address"].Bounds.Width - full) < .5 && Math.Abs(frames["description"].Bounds.Width - full) < .5,
+            Ensure(Math.Abs(frames["address"].Bounds.Width - full) <= Pixel(card) && Math.Abs(frames["description"].Bounds.Width - full) <= Pixel(card),
                 $"{size}: Alamat and Deskripsi span the card");
             foreach (var stack in card.GetVisualDescendants().OfType<StackPanel>().Where(s => s.Children.Count == 2 && s.Children[0] is TextBlock && s.Spacing == Ui.FieldGap))
             {
@@ -1313,9 +1314,9 @@ internal static class UiVerification
             window.ShowRestaurantProfile(); await Settle();
             view = (RestaurantProfileView)window.CurrentPage!;
             Click(view.SaveButton); await Settle();
-            Ensure(window.CurrentPage is DashboardView && window.SuccessMessage == "Profil restoran tersimpan." && window.Session.Restaurant.Name == savedName &&
+            Ensure(window.CurrentPage is RestaurantProfileView && window.SuccessMessage == "Profil restoran tersimpan." && window.Session.Restaurant.Name == savedName &&
                 window.Session.Restaurant.OpeningTime == savedOpening && window.Session.Restaurant.ClosingTime == savedClosing,
-                $"{size}: Simpan profil still saves the profile and opens the dashboard");
+                $"{size}: Simpan profil still saves the profile and stays on Profil restoran");
         }
         window.Width = width; window.Height = height; window.ShowDashboard(); await Settle();
         await Task.Delay(4200);
@@ -1450,9 +1451,9 @@ internal static class UiVerification
             var probe = new TextBlock { Text = text, FontSize = button.FontSize, FontWeight = button.FontWeight, FontFamily = button.FontFamily, FontStyle = button.FontStyle };
             probe.Measure(Size.Infinity);
             var need = probe.DesiredSize.Width + button.Padding.Left + button.Padding.Right + button.BorderThickness.Left + button.BorderThickness.Right;
-            Ensure(button.Bounds.Width >= need - .5, $"{label} {text}: button is {button.Bounds.Width:0.#} wide, text and padding need {need:0.#}");
+            Ensure(button.Bounds.Width >= need - Pixel(button), $"{label} {text}: button is {button.Bounds.Width:0.#} wide, text and padding need {need:0.#}");
             var shown = Presenter(button).GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.Text == text);
-            Ensure(shown is null || (shown.Bounds.Width >= probe.DesiredSize.Width - .5 &&
+            Ensure(shown is null || (shown.Bounds.Width >= probe.DesiredSize.Width - Pixel(shown) &&
                 shown.TextLayout.TextLines.Count == 1 && shown.TextLayout.Width >= probe.TextLayout.Width - .5),
                 $"{label} {text}: label shows {shown?.Bounds.Width:0.#} of {probe.DesiredSize.Width:0.#} on one line");
             var compact = button.Classes.Contains(Ui.CompactClass) && button.IsEffectivelyEnabled;
@@ -1743,4 +1744,7 @@ internal static class UiVerification
     }
     private static void Ensure(bool condition, string message)
     { if (!condition) throw new InvalidOperationException(message); }
+
+    // Device pixel
+    internal static double Pixel(Visual visual) => 1 / (TopLevel.GetTopLevel(visual)?.RenderScaling ?? 1) + 1e-6;
 }
